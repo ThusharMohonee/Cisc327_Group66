@@ -1,0 +1,29 @@
+# Version control and editor files
+.git
+.gitignore
+.github
+.vscode
+.idea
+.DS_Store
+
+# Virtual environments
+.venv
+venv
+env
+
+# Python caches and test output
+__pycache__
+*.pyc
+.pytest_cache
+.coverage
+htmlcov
+test-results
+playwright-report
+
+# Tests and docs are not needed to run the app
+tests
+README.md
+
+# Never copy secrets into the image
+.env
+*.env
