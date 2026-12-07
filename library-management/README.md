@@ -55,10 +55,54 @@ app working without a REST client, and calls the same in-memory store.
 | PUT | `/loans/<id>/return` | Return a loaned book |
 | GET | `/loans?member_id=&book_id=` | Look up loans |
 
+## End-to-End (E2E) Tests
+
+Browser tests live in `tests/e2e/` and use [Playwright for Python](https://playwright.dev/python/).
+They drive the HTML pages under `/ui/...` over HTTP, so the app (or the Docker container) must
+already be running on port 5000.
+
+```bash
+pip install -r requirements.txt          # includes pytest-playwright
+python -m playwright install chromium     # one-time browser download
+
+# Terminal 1: start the app (or the container, see below)
+python run.py
+
+# Terminal 2: run the browser tests
+python -m pytest tests/e2e -v --headed   # --headed shows the browser
+```
+
+Each test creates its own uniquely named books and members, so the tests can run in any
+order and more than once against the same server. Set `E2E_BASE_URL` to test a server at
+another address (default `http://127.0.0.1:5000`).
+
+The unit tests run without a server: `python -m pytest --ignore=tests/e2e`.
+
+## Docker
+
+**Prerequisites:** Docker Desktop (macOS/Windows) or Docker Engine (Linux).
+Check with `docker --version`. Run these commands from the `library-management/` folder.
+
+| Step | Command |
+|---|---|
+| Build the image | `docker build -t cisc327-a4 .` |
+| Run the container | `docker run --rm -p 5000:5000 cisc327-a4` |
+| Run it in the background | `docker run -d --rm --name lms -p 5000:5000 cisc327-a4` |
+| Stop it | `Ctrl+C` in its terminal, or `docker stop lms` if run with `-d` |
+| Pull the published image | `docker pull <dockerhub-user>/cisc327-a4:latest` |
+
+The container listens on **port 5000** (`0.0.0.0` inside the container). With it running,
+open `http://127.0.0.1:5000/` in a browser, or run the E2E tests from a second terminal exactly
+as above. Stop any local `python run.py` first so port 5000 is free.
+
+**Data is in memory only.** Everything you add is lost when the container stops or restarts;
+there is no database or volume.
+
 ## Tests
 
 ```bash
-pytest
+python -m pytest --ignore=tests/e2e   # unit tests
+python -m pytest tests/e2e -v           # E2E tests (app must be running)
 ```
 
 ### Unit & Integration Tests (with Coverage)
