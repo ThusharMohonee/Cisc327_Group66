@@ -104,3 +104,41 @@ there is no database or volume.
 python -m pytest --ignore=tests/e2e   # unit tests
 python -m pytest tests/e2e -v           # E2E tests (app must be running)
 ```
+
+### Unit & Integration Tests (with Coverage)
+
+```bash
+python -m pytest -v --ignore=tests/e2e --cov=app --cov-report=term-missing --cov-fail-under=90
+```
+
+### End-to-End (E2E) Playwright Tests
+
+Install Chromium once if not already installed:
+
+```bash
+playwright install chromium
+```
+
+With the Flask server (or Docker container) running at `http://127.0.0.1:5000`:
+
+```bash
+python -m pytest tests/e2e -v
+```
+
+## Docker
+
+### Pull & Run from Docker Hub
+
+```bash
+docker pull thusharmohonee/cisc327-lms:latest
+docker run -d -p 5000:5000 --name lms-container thusharmohonee/cisc327-lms:latest
+```
+
+### Build & Run Locally from Source
+
+```bash
+docker build -t cisc327-lms:latest .
+docker run -d -p 5000:5000 --name lms-container cisc327-lms:latest
+```
+
+Once running, access the UI at `http://127.0.0.1:5000` or execute `python -m pytest tests/e2e -v` against the live container.
